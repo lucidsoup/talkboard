@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>TalkBoard</title>
+    <meta name="description" content="Tap-to-speak communication board, text-to-speech, and photo descriptions.">
+    <meta name="theme-color" content="#1f4fd1">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="TalkBoard">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <link rel="manifest" href="manifest.webmanifest">
+    <link rel="icon" href="icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="icons/icon-180.png">
+    <link rel="stylesheet" href="styles.css">
+    <script type="module" src="app.js"></script>
+</head>
+<body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="topbar">
+        <h1 class="app-title">TalkBoard</h1>
+        <button id="stopSpeaking" class="stop-btn" type="button" aria-label="Stop speaking">■ Stop</button>
+    </header>
+
+    <main id="main">
+        <!-- TALK: tap-to-speak phrase buttons -->
+        <section id="view-talk" class="view" aria-labelledby="tab-talk" data-view="talk">
+            <div class="categories" role="tablist" aria-label="Phrase categories" id="categoryList"></div>
+            <div class="board-tools">
+                <button id="editToggle" type="button" class="secondary" aria-pressed="false">Edit my phrases</button>
+                <button id="addPhrase" type="button" class="secondary" hidden>+ Add phrase</button>
+            </div>
+            <p id="editHint" class="hint" hidden>Edit mode: tap one of your own phrases to delete it.</p>
+            <div id="board" class="board" aria-live="off"></div>
+        </section>
+
+        <!-- TYPE: free typing, spoken aloud -->
+        <section id="view-type" class="view" aria-labelledby="tab-type" data-view="type" hidden>
+            <label for="typeBox" class="field-label">Type what you want to say</label>
+            <textarea id="typeBox" rows="5" autocomplete="off" autocapitalize="sentences" spellcheck="true"
+                      placeholder="Type here…"></textarea>
+            <div class="row">
+                <button id="speakTyped" type="button" class="primary big">🔊 Speak</button>
+                <button id="clearTyped" type="button" class="secondary big">Clear</button>
+            </div>
+            <div class="row">
+                <button id="saveTyped" type="button" class="secondary">★ Save as button</button>
+                <button id="showTyped" type="button" class="secondary">⛶ Show full screen</button>
+            </div>
+            <h2 class="sub-heading">Recently said</h2>
+            <ul id="history" class="history" aria-label="Recently spoken phrases"></ul>
+        </section>
+
+        <!-- DESCRIBE: photo description for blind / low-vision users -->
+        <section id="view-describe" class="view" aria-labelledby="tab-describe" data-view="describe" hidden>
+            <p class="hint">
+                Take a photo or choose one, and it will be described out loud, including any text in it.
+                Descriptions are made privately on this device.
+            </p>
+            <label class="primary big file-btn">
+                📷 Take or choose a photo
+                <input id="photoInput" type="file" accept="image/*">
+            </label>
+            <img id="preview" class="preview" alt="" hidden>
+            <div class="row">
+                <button id="describeBtn" type="button" class="primary big" disabled>Describe photo</button>
+                <button id="repeatBtn" type="button" class="secondary big" disabled>🔁 Repeat</button>
+            </div>
+            <p id="describeStatus" class="status" role="status" aria-live="polite"></p>
+            <div id="description" class="description" aria-live="polite" tabindex="-1"></div>
+        </section>
+
+        <!-- SETTINGS -->
+        <section id="view-settings" class="view" aria-labelledby="tab-settings" data-view="settings" hidden>
+            <h2 class="sub-heading">Voice</h2>
+            <label for="voiceSelect" class="field-label">Voice</label>
+            <select id="voiceSelect"></select>
+            <label for="rateRange" class="field-label">Speed: <span id="rateValue">1.0</span></label>
+            <input id="rateRange" type="range" min="0.5" max="1.6" step="0.1" value="1">
+            <button id="testVoice" type="button" class="secondary">Test voice</button>
+
+            <h2 class="sub-heading">Display</h2>
+            <label for="sizeSelect" class="field-label">Button size</label>
+            <select id="sizeSelect">
+                <option value="small">Small</option>
+                <option value="medium" selected>Medium</option>
+                <option value="large">Large</option>
+                <option value="xl">Extra large</option>
+            </select>
+            <label class="check">
+                <input id="contrastToggle" type="checkbox"> High contrast
+            </label>
+            <label class="check">
+                <input id="addToSentence" type="checkbox"> Build sentences (tap buttons to add words, then Speak)
+            </label>
+
+            <h2 class="sub-heading">Photo descriptions</h2>
+            <p class="hint">
+                Photo descriptions run on this device. The first time, they need a one-time download
+                (about 350 MB); after that they work offline.
+            </p>
+            <label class="check">
+                <input id="autoSpeak" type="checkbox" checked> Read descriptions aloud automatically
+            </label>
+
+            <h2 class="sub-heading">Install</h2>
+            <p class="hint" id="installHint">
+                iPhone/iPad: tap Share → “Add to Home Screen”.
+                Android/Chrome/Edge: use the browser menu → “Install app”.
+            </p>
+            <button id="installBtn" type="button" class="primary" hidden>Install TalkBoard</button>
+
+            <h2 class="sub-heading">My phrases</h2>
+            <div class="row">
+                <button id="resetPhrases" type="button" class="danger">Delete all my phrases</button>
+            </div>
+        </section>
+    </main>
+
+    <!-- Sentence strip, shown only in sentence-building mode -->
+    <div id="sentenceBar" class="sentence-bar" hidden>
+        <div id="sentence" class="sentence" aria-live="polite" aria-label="Sentence"></div>
+        <button id="sentenceBack" type="button" class="secondary" aria-label="Remove last word">⌫</button>
+        <button id="sentenceSpeak" type="button" class="primary">🔊 Speak</button>
+        <button id="sentenceClear" type="button" class="secondary" aria-label="Clear sentence">✕</button>
+    </div>
+
+    <nav class="tabbar" role="tablist" aria-label="Main sections">
+        <button id="tab-talk" role="tab" data-tab="talk" aria-selected="true">💬<span>Talk</span></button>
+        <button id="tab-type" role="tab" data-tab="type" aria-selected="false">⌨️<span>Type</span></button>
+        <button id="tab-describe" role="tab" data-tab="describe" aria-selected="false">📷<span>Describe</span></button>
+        <button id="tab-settings" role="tab" data-tab="settings" aria-selected="false">⚙️<span>Settings</span></button>
+    </nav>
+
+    <!-- Full-screen text, for showing a message to someone face to face -->
+    <div id="bigText" class="big-text" role="dialog" aria-modal="true" aria-label="Message shown full screen" hidden>
+        <p id="bigTextContent"></p>
+        <button id="bigTextClose" type="button" class="secondary big">Close</button>
+    </div>
+</body>
+</html>
