@@ -1,0 +1,100 @@
+/* LucidSoup hand-drawn kit for web apps.
+   - Font: "LucidSoup Hand" is Michael's own lettering. The file fonts/LucidSoupHand.woff2
+     comes later; until then the browser uses the next font in each stack.
+   - Lines: the irregular border radii make each box look drawn with a pen.
+   - Controls: no stock select, range, checkbox, number spinner or scroll bar.
+   Set --ink, --paper, --accent, --accent2 in the app's own :root. */
+
+@font-face {
+  font-family: "LucidSoup Hand";
+  src: url("fonts/LucidSoupHand.woff2") format("woff2");
+  font-display: swap;
+}
+
+:root {
+  --hand-font: "LucidSoup Hand";
+  --ink: #f3e9ff;
+  --paper: #120a1f;
+  --accent: #ff4fb8;
+  --accent2: #1fd6c8;
+  --pen: 2px;
+  /* four irregular corner shapes; use one per kind of box so neighbours differ */
+  --wobble-a: 255px 15px 225px 15px / 15px 225px 15px 255px;
+  --wobble-b: 15px 255px 15px 225px / 225px 15px 255px 15px;
+  --wobble-c: 225px 25px 205px 20px / 25px 205px 20px 225px;
+  --wobble-d: 30px 220px 25px 240px / 240px 25px 220px 30px;
+  /* a pen chevron (drawn in the pink accent; an app can set its own) and a pen tick (used as a mask) */
+  --hand-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 8.6 C7.8 11.2 9.9 13.9 12.2 16.1 C14.6 13.4 17 10.6 19.6 7.7' fill='none' stroke='%23ff4fb8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  --hand-tick: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M3.8 12.9 C6 14.6 7.6 16.6 9.4 19.2 C12.6 13.4 16.4 8.2 21.4 3.6' fill='none' stroke='black' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+
+/* Boxes that look drawn: add class="hand" or use these rules in the app's own selectors. */
+.hand, .hand-a { border: var(--pen) solid currentColor; border-radius: var(--wobble-a); }
+.hand-b { border: var(--pen) solid currentColor; border-radius: var(--wobble-b); }
+.hand-c { border: var(--pen) solid currentColor; border-radius: var(--wobble-c); }
+.hand-d { border: var(--pen) solid currentColor; border-radius: var(--wobble-d); }
+
+/* A second light pen line just outside the first one */
+.hand-double { position: relative; }
+.hand-double::after {
+  content: ""; position: absolute; inset: -3px -2px -2px -4px; pointer-events: none;
+  border: 1px solid currentColor; opacity: .35; border-radius: var(--wobble-b);
+}
+
+/* ---- stock controls, redrawn ---- */
+select.hand-select, .hand-controls select {
+  appearance: none; -webkit-appearance: none;
+  font: inherit; color: var(--ink); background: var(--paper);
+  border: var(--pen) solid var(--accent2); border-radius: var(--wobble-c);
+  padding: .35em 2.2em .35em .7em;
+  background: var(--paper) var(--hand-chevron) no-repeat right .6em center / 1.1em 1.1em;
+}
+
+.hand-controls input[type="range"], input.hand-range {
+  appearance: none; -webkit-appearance: none; background: transparent; min-height: 28px;
+}
+.hand-controls input[type="range"]::-webkit-slider-runnable-track, input.hand-range::-webkit-slider-runnable-track {
+  height: 6px; background: var(--accent2); border-radius: 30px 6px 40px 4px / 4px 40px 6px 30px; opacity: .85;
+}
+.hand-controls input[type="range"]::-moz-range-track, input.hand-range::-moz-range-track {
+  height: 6px; background: var(--accent2); border-radius: 30px 6px 40px 4px / 4px 40px 6px 30px; opacity: .85;
+}
+.hand-controls input[type="range"]::-webkit-slider-thumb, input.hand-range::-webkit-slider-thumb {
+  -webkit-appearance: none; width: 18px; height: 26px; margin-top: -10px;
+  background: var(--paper); border: var(--pen) solid var(--accent); border-radius: var(--wobble-d);
+}
+.hand-controls input[type="range"]::-moz-range-thumb, input.hand-range::-moz-range-thumb {
+  width: 16px; height: 24px; background: var(--paper); border: var(--pen) solid var(--accent); border-radius: var(--wobble-d);
+}
+
+.hand-controls input[type="checkbox"], input.hand-check {
+  appearance: none; -webkit-appearance: none; width: 1.3em; height: 1.3em; margin: 0 .4em 0 0; vertical-align: middle;
+  border: var(--pen) solid var(--ink); border-radius: 4px 7px 3px 8px / 8px 3px 7px 4px; background: var(--paper);
+  display: inline-grid; place-content: center; cursor: pointer;
+}
+.hand-controls input[type="checkbox"]::before, input.hand-check::before {
+  content: ""; width: 1.05em; height: 1.05em; background: var(--accent); transform: scale(0);
+  -webkit-mask: var(--hand-tick) center / contain no-repeat; mask: var(--hand-tick) center / contain no-repeat;
+}
+.hand-controls input[type="checkbox"]:checked::before, input.hand-check:checked::before { transform: scale(1); }
+.hand-controls input:focus-visible, .hand-controls select:focus-visible, .hand-controls button:focus-visible {
+  outline: 3px solid var(--accent2); outline-offset: 3px;
+}
+
+.hand-controls input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.hand-controls input[type="number"]::-webkit-inner-spin-button,
+.hand-controls input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+
+.hand-controls input[type="text"], .hand-controls input[type="number"], .hand-controls textarea {
+  font: inherit; color: var(--ink); background: var(--paper);
+  border: var(--pen) solid color-mix(in srgb, var(--ink) 55%, transparent); border-radius: var(--wobble-a);
+  padding: .35em .6em;
+}
+
+/* Scroll bars: a pen stroke for the thumb, no track */
+.hand-controls, .hand-controls * { scrollbar-color: var(--accent) transparent; scrollbar-width: thin; }
+.hand-controls ::-webkit-scrollbar { width: 10px; height: 10px; }
+.hand-controls ::-webkit-scrollbar-track { background: transparent; }
+.hand-controls ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 12px 3px 14px 2px / 2px 14px 3px 12px; border: 2px solid transparent; background-clip: padding-box; }
+
+@media (prefers-reduced-motion: reduce) { .hand-controls * { transition: none !important; } }
