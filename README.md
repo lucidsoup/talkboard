@@ -35,3 +35,10 @@ Then on each device open the URL and:
 - **Android / Windows / Mac (Chrome or Edge)**: menu → Install app
 
 After changing any file, bump `VERSION` in `public/sw.js` so installed copies update.
+
+## Look and lettering
+
+- The app uses Michael's own lettering font, "LucidSoup Hand". Put the file at `public/fonts/LucidSoupHand.woff2`. Then bump `VERSION` in `public/sw.js`.
+- If the font file is not there, the app uses the system font. The app still installs and works offline.
+- `public/hand.css` gives the hand-drawn pen outlines and redraws the select, slider and check boxes.
+- High contrast mode keeps straight, strong outlines.

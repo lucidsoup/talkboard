@@ -483,7 +483,8 @@ function showError(msg) {
 function applyDisplay() {
     document.body.dataset.size = state.size;
     document.body.classList.toggle("contrast", state.contrast);
-    document.querySelector('meta[name="theme-color"]').content = state.contrast ? "#000000" : "#1f4fd1";
+    const dark = window.matchMedia && matchMedia("(prefers-color-scheme: dark)").matches;
+    document.querySelector('meta[name="theme-color"]').content = state.contrast ? "#000000" : (dark ? "#0d0618" : "#1f4fd1");
 }
 
 $("voiceSelect").addEventListener("change", (e) => { state.voiceURI = e.target.value; store.set("voiceURI", state.voiceURI); });

@@ -8,21 +8,43 @@
     --border: #cbd2e0;
     --danger: #b42318;
     --focus: #f59e0b;
+    --danger-text: #ffffff;
+    --accent2: #0f766e;    /* second pen colour: select outline, range track */
     --btn: 140px;          /* phrase button min width, changed by size setting */
     --btn-font: 1.15rem;
     --radius: 16px;
     --tabbar-h: 72px;
     color-scheme: light dark;
+    /* pen chevron for the select, drawn in the theme colour */
+    --hand-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 8.6 C7.8 11.2 9.9 13.9 12.2 16.1 C14.6 13.4 17 10.6 19.6 7.7' fill='none' stroke='%231f4fd1' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    /* one wavy pen stroke, used as a mask for the bar edges */
+    --pen-line: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 6'%3E%3Cpath d='M0 3 C10 1.2 20 4.8 30 3 S50 1.4 60 3.2 S80 4.6 90 2.8 S110 1.6 120 3' fill='none' stroke='black' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
 }
 
+/* Dark: psychedelic night. Every text pair is WCAG AA (4.5:1 or more),
+   every outline and focus ring is 3:1 or more. See the numbers in the PR notes. */
 @media (prefers-color-scheme: dark) {
     :root {
-        --bg: #0f172a;
-        --surface: #1e293b;
-        --text: #f1f5f9;
-        --muted: #cbd5e1;
-        --primary: #4f7cff;
-        --border: #334155;
+        --bg: #0d0618;          /* violet black */
+        --surface: #1c0f33;     /* deep violet */
+        --text: #f7eeff;
+        --muted: #d9c6f5;
+        --primary: #ff6ac8;     /* hot pink */
+        --primary-text: #14051f;
+        --border: #a57cf0;      /* lavender pen */
+        --danger: #ff7f73;
+        --danger-text: #14051f;
+        --focus: #ffd23f;       /* yellow ring */
+        --accent2: #3ff0d6;     /* teal pen */
+        --hand-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 8.6 C7.8 11.2 9.9 13.9 12.2 16.1 C14.6 13.4 17 10.6 19.6 7.7' fill='none' stroke='%23ff6ac8' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    }
+    /* soft glows behind the board (text stays AA on the brightest glow) */
+    body:not(.contrast) {
+        background:
+            radial-gradient(ellipse at 12% 0%, #2a0d45 0, transparent 55%),
+            radial-gradient(ellipse at 100% 100%, #08292d 0, transparent 50%),
+            var(--bg);
+        background-attachment: fixed;
     }
 }
 
@@ -36,8 +58,19 @@ body.contrast {
     --primary-text: #000000;
     --border: #ffffff;
     --focus: #00e5ff;
+    --danger: #b42318;
+    --danger-text: #ffffff;
+    --accent2: #ffffff;
+    --hand-chevron: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M4.5 8.6 C7.8 11.2 9.9 13.9 12.2 16.1 C14.6 13.4 17 10.6 19.6 7.7' fill='none' stroke='%23ffe600' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
 }
 body.contrast .phrase { border-width: 3px; }
+
+/* hand.css reads these pen colours; set them on body so each theme (and high contrast) feeds them */
+body {
+    --ink: var(--text);
+    --paper: var(--surface);
+    --accent: var(--primary);
+}
 
 body[data-size="small"]  { --btn: 110px; --btn-font: 1rem; }
 body[data-size="medium"] { --btn: 140px; --btn-font: 1.15rem; }
@@ -50,7 +83,7 @@ html, body {
     margin: 0;
     background: var(--bg);
     color: var(--text);
-    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-family: "LucidSoup Hand", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     font-size: 18px;
     line-height: 1.4;
     -webkit-text-size-adjust: 100%;
@@ -81,7 +114,6 @@ body {
     justify-content: space-between;
     padding: calc(8px + env(safe-area-inset-top)) 16px 8px;
     background: var(--surface);
-    border-bottom: 1px solid var(--border);
 }
 .app-title { font-size: 1.3rem; margin: 0; }
 
@@ -93,7 +125,7 @@ button, .file-btn, select, input, textarea { font: inherit; }
 button, .file-btn {
     min-height: 48px;
     padding: 10px 16px;
-    border-radius: 12px;
+    border-radius: var(--wobble-a);
     border: 2px solid var(--border);
     background: var(--surface);
     color: var(--text);
@@ -108,13 +140,13 @@ button:disabled,
     cursor: not-allowed;
 }
 input[type="checkbox"], input[type="range"] { accent-color: var(--primary); }
-.primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; }
+.primary { background: var(--primary); color: var(--primary-text); border-color: var(--primary); font-weight: 600; border-radius: var(--wobble-b); }
 .secondary { background: var(--surface); }
 .danger { color: var(--danger); border-color: var(--danger); }
 body.contrast .danger { color: #ff6b6b; border-color: #ff6b6b; }
 .big { min-height: 64px; font-size: 1.2rem; flex: 1; }
 
-.stop-btn { background: var(--danger); color: #fff; border-color: var(--danger); font-weight: 700; }
+.stop-btn { background: var(--danger); color: var(--danger-text); border-color: var(--danger); font-weight: 700; border-radius: var(--wobble-d); }
 
 .row { display: flex; gap: 10px; flex-wrap: wrap; margin: 12px 0; }
 
@@ -123,7 +155,7 @@ body.contrast .danger { color: #ff6b6b; border-color: #ff6b6b; }
 input[type="text"], input[type="password"], textarea, select {
     width: 100%;
     padding: 12px;
-    border-radius: 12px;
+    border-radius: var(--wobble-a);
     border: 2px solid var(--border);
     background: var(--surface);
     color: var(--text);
@@ -146,6 +178,8 @@ input[type="range"] { width: 100%; height: 40px; }
     scrollbar-width: thin;
 }
 .categories button { white-space: nowrap; flex: 0 0 auto; }
+.categories button:nth-child(odd)  { border-radius: var(--wobble-c); }
+.categories button:nth-child(even) { border-radius: var(--wobble-d); }
 .categories button[aria-selected="true"] {
     background: var(--primary);
     color: var(--primary-text);
@@ -171,11 +205,27 @@ input[type="range"] { width: 100%; height: 40px; }
     justify-content: center;
     gap: 6px;
     padding: 8px;
-    border-radius: var(--radius);
+    position: relative;
+    --wob: var(--wobble-a);
+    --wob2: var(--wobble-c);
+    border-radius: var(--wob);
     font-size: var(--btn-font);
     font-weight: 600;
     text-align: center;
     word-break: break-word;
+}
+/* each phrase gets its own pen shape, plus a light second stroke just outside */
+.phrase:nth-child(4n+2) { --wob: var(--wobble-b); --wob2: var(--wobble-d); }
+.phrase:nth-child(4n+3) { --wob: var(--wobble-c); --wob2: var(--wobble-a); }
+.phrase:nth-child(4n+4) { --wob: var(--wobble-d); --wob2: var(--wobble-b); }
+.phrase::after {
+    content: "";
+    position: absolute;
+    inset: -3px -2px -2px -4px;
+    border: 1px solid currentColor;
+    border-radius: var(--wob2);
+    opacity: .35;
+    pointer-events: none;
 }
 .phrase .emoji { font-size: calc(var(--btn-font) * 2); line-height: 1; }
 .phrase:active { transform: scale(0.97); }
@@ -193,7 +243,6 @@ input[type="range"] { width: 100%; height: 40px; }
     align-items: center;
     padding: 8px;
     background: var(--surface);
-    border-top: 2px solid var(--border);
     z-index: 9;
 }
 .sentence-bar[hidden] { display: none; }
@@ -250,7 +299,7 @@ body.has-sentence-bar main { padding-bottom: 90px; }
     max-width: 100%;
     max-height: 40vh;
     margin: 14px auto;
-    border-radius: 12px;
+    border-radius: var(--wobble-d);
 }
 .preview[hidden] { display: none; }
 .status { font-weight: 600; min-height: 1.4em; }
@@ -259,7 +308,7 @@ body.has-sentence-bar main { padding-bottom: 90px; }
     white-space: pre-wrap;
     background: var(--surface);
     border: 2px solid var(--border);
-    border-radius: 12px;
+    border-radius: var(--wobble-c);
     padding: 14px;
 }
 .description:empty { display: none; }
@@ -274,13 +323,12 @@ body.has-sentence-bar main { padding-bottom: 90px; }
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     background: var(--surface);
-    border-top: 1px solid var(--border);
     padding-bottom: env(safe-area-inset-bottom);
 }
 .tabbar button {
     height: var(--tabbar-h);
-    border: none;
-    border-radius: 0;
+    border: 2px solid transparent;
+    border-radius: var(--wobble-b);
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -290,7 +338,85 @@ body.has-sentence-bar main { padding-bottom: 90px; }
     background: transparent;
 }
 .tabbar button span { font-size: 0.85rem; font-weight: 600; }
-.tabbar button[aria-selected="true"] { color: var(--primary); box-shadow: inset 0 4px 0 var(--primary); }
+.tabbar button[aria-selected="true"] { color: var(--primary); border-color: var(--primary); }
+
+/* ---------- Hand-drawn layer (hand.css does the base; these keep TalkBoard's sizes) ---------- */
+
+/* Wavy pen lines in place of the straight bar edges */
+.topbar::after, .tabbar::before, .sentence-bar::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 6px;
+    background: var(--border);
+    -webkit-mask: var(--pen-line) repeat-x left center / 120px 6px;
+    mask: var(--pen-line) repeat-x left center / 120px 6px;
+    pointer-events: none;
+}
+.topbar::after { bottom: -3px; }
+.tabbar::before, .sentence-bar::before { top: -3px; }
+
+/* The app's 4px focus ring wins over the kit's 3px ring */
+.hand-controls :is(input, select, button, textarea, a, [tabindex]):focus-visible {
+    outline: 4px solid var(--focus);
+    outline-offset: 2px;
+}
+
+/* Select: pen outline and chevron, large hit area kept */
+body.hand-controls select {
+    min-height: 52px;
+    padding: 12px 2.6em 12px 12px;
+    border-radius: var(--wobble-c);
+    background-size: 1.3em 1.3em;
+    background-position: right .7em center;
+}
+
+/* Text fields: keep the app's padding, outline and the large typing text */
+body.hand-controls input[type="text"],
+body.hand-controls input[type="password"],
+body.hand-controls textarea {
+    padding: 12px;
+    border-color: var(--border);
+    border-radius: var(--wobble-a);
+}
+body.hand-controls textarea { font-size: 1.4rem; }
+
+/* Range: a pen stroke track and a big drawn thumb (whole 48px row is the hit area) */
+body.hand-controls input[type="range"] { height: 48px; min-height: 48px; cursor: pointer; }
+body.hand-controls input[type="range"]::-webkit-slider-runnable-track { height: 8px; }
+body.hand-controls input[type="range"]::-moz-range-track { height: 8px; }
+body.hand-controls input[type="range"]::-webkit-slider-thumb {
+    width: 32px; height: 40px; margin-top: -16px; border-width: 3px; cursor: pointer;
+}
+body.hand-controls input[type="range"]::-moz-range-thumb {
+    width: 28px; height: 36px; border-width: 3px; cursor: pointer;
+}
+
+/* Check boxes: drawn box and tick, 32px box inside the 44px row */
+body.hand-controls .check input[type="checkbox"] {
+    width: 32px; height: 32px; flex: 0 0 auto; margin: 0;
+}
+body.hand-controls .check input[type="checkbox"]::before { width: 26px; height: 26px; }
+
+/* High contrast: straight, strong outlines read better than wobble */
+body.contrast button, body.contrast .file-btn, body.contrast .phrase,
+body.contrast .categories button, body.contrast .preview, body.contrast .description,
+body.hand-controls.contrast select,
+body.hand-controls.contrast input[type="text"],
+body.hand-controls.contrast textarea { border-radius: 8px; }
+body.contrast .tabbar button { border-radius: 0; }
+body.hand-controls.contrast .check input[type="checkbox"] { border-width: 3px; border-radius: 4px; }
+body.hand-controls.contrast input[type="range"]::-webkit-slider-thumb { border-radius: 6px; }
+body.hand-controls.contrast input[type="range"]::-moz-range-thumb { border-radius: 6px; }
+body.hand-controls.contrast input[type="range"]::-webkit-slider-runnable-track { border-radius: 4px; opacity: 1; }
+body.hand-controls.contrast input[type="range"]::-moz-range-track { border-radius: 4px; opacity: 1; }
+body.contrast .phrase::after { display: none; }
+body.contrast .topbar::after, body.contrast .tabbar::before, body.contrast .sentence-bar::before {
+    -webkit-mask: none; mask: none; height: 2px;
+}
+body.contrast .topbar::after { bottom: 0; }
+body.contrast .tabbar::before, body.contrast .sentence-bar::before { top: 0; }
 
 @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }

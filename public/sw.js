@@ -1,11 +1,12 @@
 // Caches the app so Talk, Type and (after its one-time download) Describe
 // work with no internet.
 // Bump VERSION whenever you change any app file so devices pick up the update.
-const VERSION = "talkboard-v4";
+const VERSION = "talkboard-v5";
 const LIB_CACHE = "talkboard-lib";  // describer library files from the CDN (kept across versions)
 const SHELL = [
     "./",
     "index.html",
+    "hand.css",
     "styles.css",
     "app.js",
     "describer-worker.js",
@@ -14,9 +15,16 @@ const SHELL = [
     "icons/icon-192.png",
     "icons/icon-512.png",
 ];
+// Michael's lettering font. It is not in the repo yet, so a missing file must not stop install.
+const OPTIONAL = ["fonts/LucidSoupHand.woff2"];
 
 self.addEventListener("install", (event) => {
-    event.waitUntil(caches.open(VERSION).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));
+    event.waitUntil(
+        caches.open(VERSION)
+            .then((c) => c.addAll(SHELL)
+                .then(() => Promise.all(OPTIONAL.map((f) => c.add(f).catch(() => {})))))
+            .then(() => self.skipWaiting())
+    );
 });
 
 self.addEventListener("activate", (event) => {
